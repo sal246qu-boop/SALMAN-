@@ -1,0 +1,1696 @@
+name: Android Debug Build
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create project files
+        run: |
+          mkdir -p app/src/main/java/com/maisha/assistant app/src/main/res/xml app/src/main/res/values app/src/main/res/layout app/src/main/res/drawable app/src/main/res/drawable-nodpi
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Maisha"
+          include(":app")
+          EOF
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2g -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          kotlin.code.style=official
+          EOF
+          cat > app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+
+          android {
+              namespace = "com.maisha.assistant"
+              compileSdk = 34
+
+              defaultConfig {
+                  applicationId = "com.maisha.assistant"
+                  minSdk = 26
+                  targetSdk = 34
+                  versionCode = 3
+                  versionName = "1.2"
+              }
+
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                      proguardFiles(
+                          getDefaultProguardFile("proguard-android-optimize.txt"),
+                          "proguard-rules.pro"
+                      )
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+          }
+          EOF
+          cat > app/proguard-rules.pro <<'EOF'
+          # Maisha: no custom ProGuard rules needed for debug builds.
+          EOF
+          base64 -d > app/src/main/res/drawable-nodpi/maisha_face.webp <<'B64' || true
+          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
+          2vUlu0Pzr79OWIG+Ves=
+          B64
+          if ! echo "727a35a35621a3429db2387c580806e7825be14dc88557b5a254c6add8895901  app/src/main/res/drawable-nodpi/maisha_face.webp" | sha256sum -c - ; then
+          echo "::warning::Icon image code was not copied exactly, using a plain icon instead"
+          rm -f app/src/main/res/drawable-nodpi/maisha_face.webp
+          cat > app/src/main/res/drawable/maisha_face.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <gradient
+                  android:angle="45"
+                  android:endColor="#1E6B52"
+                  android:startColor="#3A3F4B" />
+              <corners android:radius="24dp" />
+          </shape>
+          EOF
+          fi
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LAUNCHER" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.speech.RecognitionService" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.TTS_SERVICE" />
+                  </intent>
+                  <package android:name="com.google.android.googlequicksearchbox" />
+              </queries>
+
+              <application
+                  android:icon="@drawable/maisha_face"
+                  android:label="@string/app_name"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:windowSoftInputMode="adjustResize">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <activity
+                      android:name=".SettingsActivity"
+                      android:exported="false" />
+
+                  <service
+                      android:name=".ListenService"
+                      android:exported="false"
+                      android:foregroundServiceType="microphone" />
+
+                  <service
+                      android:name=".AssistantAccessibilityService"
+                      android:exported="true"
+                      android:label="@string/app_name"
+                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+                      <intent-filter>
+                          <action android:name="android.accessibilityservice.AccessibilityService" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.accessibilityservice"
+                          android:resource="@xml/accessibility_config" />
+                  </service>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/res/values/strings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">Maisha</string>
+              <string name="accessibility_desc">ভয়েস কমান্ড দিয়ে অ্যাপ খোলা ও ফোন চালানোর জন্য</string>
+              <string name="always_listen">সবসময় শুনুক (মাইশা ডাকলে জাগবে)</string>
+              <string name="status_idle">অবস্থা: বন্ধ</string>
+              <string name="btn_speak_now">এখন বলুন (একবার)</string>
+              <string name="btn_stop_voice">থামান</string>
+              <string name="btn_accessibility">Accessibility</string>
+              <string name="btn_settings">সেটিংস</string>
+              <string name="hint_input">লিখুন...</string>
+              <string name="btn_send">পাঠান</string>
+              <string name="welcome">হ্যালো! আমি %1$s. লিখে বা বলে আমার সাথে কথা বলুন। আমার উত্তরে ট্যাপ করলে আবার শুনতে পারবেন।</string>
+              <string name="settings_title">সেটিংস</string>
+              <string name="lbl_api_key">Gemini API কী</string>
+              <string name="lbl_model">মডেলের নাম (ত্রুটি এলে বদলান)</string>
+              <string name="lbl_name">সহকারীর নাম</string>
+              <string name="lbl_wake">ডাকনাম (কমা দিয়ে আলাদা, ভিন্ন বানানও দিন)</string>
+              <string name="lbl_block">ব্লক তালিকা: এই নাম থাকলে অ্যাপ খুলবে না (কমা দিয়ে)</string>
+              <string name="lbl_pitch">কণ্ঠের পিচ (১.০ স্বাভাবিক, বেশি হলে চিকন)</string>
+              <string name="lbl_rate">কথা বলার গতি (১.০ স্বাভাবিক)</string>
+              <string name="lbl_offline">অফলাইন শোনা (বাংলা অফলাইন প্যাক নামানো থাকলে চালু করুন, নইলে বন্ধ রাখুন)</string>
+              <string name="lbl_voice">উত্তর শুনিয়ে বলুক (চ্যাটের উত্তরও কণ্ঠে শোনাবে)</string>
+              <string name="btn_save">সেভ করুন</string>
+              <string name="saved">সেভ হয়েছে</string>
+          </resources>
+          EOF
+          cat > app/src/main/res/values/colors.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="white_soft">#E6FFFFFF</color>
+          </resources>
+          EOF
+          cat > app/src/main/res/values/styles.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="GlassButton">
+                  <item name="android:background">@drawable/glass_button</item>
+                  <item name="android:textColor">#FFFFFF</item>
+                  <item name="android:textSize">13sp</item>
+                  <item name="android:textAllCaps">false</item>
+                  <item name="android:minHeight">48dp</item>
+                  <item name="android:stateListAnimator">@null</item>
+              </style>
+              <style name="GlassEdit">
+                  <item name="android:background">@drawable/glass_input</item>
+                  <item name="android:textColor">#FFFFFF</item>
+                  <item name="android:textColorHint">#99FFFFFF</item>
+                  <item name="android:padding">12dp</item>
+                  <item name="android:textSize">15sp</item>
+              </style>
+              <style name="GlassLabel">
+                  <item name="android:textColor">#E6FFFFFF</item>
+                  <item name="android:textSize">13sp</item>
+                  <item name="android:paddingTop">14dp</item>
+                  <item name="android:paddingBottom">4dp</item>
+              </style>
+          </resources>
+          EOF
+          cat > app/src/main/res/xml/accessibility_config.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+              android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds|flagIncludeNotImportantViews"
+              android:canRetrieveWindowContent="true"
+              android:notificationTimeout="100"
+              android:description="@string/accessibility_desc" />
+          EOF
+          cat > app/src/main/res/drawable/overlay_dark.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#EB070914"
+                  android:startColor="#B3070914" />
+          </shape>
+          EOF
+          cat > app/src/main/res/drawable/glass_button.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+              android:color="#66FFFFFF">
+              <item>
+                  <layer-list>
+                      <item>
+                          <shape android:shape="rectangle">
+                              <gradient
+                                  android:angle="270"
+                                  android:endColor="#14FFFFFF"
+                                  android:startColor="#47FFFFFF" />
+                              <corners android:radius="24dp" />
+                              <stroke
+                                  android:width="1dp"
+                                  android:color="#80FFFFFF" />
+                          </shape>
+                      </item>
+                      <item
+                          android:bottom="24dp"
+                          android:left="10dp"
+                          android:right="10dp"
+                          android:top="2dp">
+                          <shape android:shape="rectangle">
+                              <gradient
+                                  android:angle="270"
+                                  android:endColor="#00FFFFFF"
+                                  android:startColor="#38FFFFFF" />
+                              <corners android:radius="20dp" />
+                          </shape>
+                      </item>
+                  </layer-list>
+              </item>
+              <item android:id="@android:id/mask">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#FFFFFFFF" />
+                      <corners android:radius="24dp" />
+                  </shape>
+              </item>
+          </ripple>
+          EOF
+          cat > app/src/main/res/drawable/glass_panel.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#10FFFFFF"
+                  android:startColor="#38FFFFFF" />
+              <corners android:radius="22dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#66FFFFFF" />
+          </shape>
+          EOF
+          cat > app/src/main/res/drawable/glass_input.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#0AFFFFFF"
+                  android:startColor="#26FFFFFF" />
+              <corners android:radius="20dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#66FFFFFF" />
+          </shape>
+          EOF
+          cat > app/src/main/res/drawable/glass_chip.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="#26FFFFFF" />
+              <corners android:radius="16dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#40FFFFFF" />
+          </shape>
+          EOF
+          cat > app/src/main/res/drawable/avatar_ring.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#33FFFFFF" />
+              <stroke
+                  android:width="2dp"
+                  android:color="#99FFFFFF" />
+          </shape>
+          EOF
+          cat > app/src/main/res/drawable/bubble_me.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#661E6B52"
+                  android:startColor="#884CE0B3" />
+              <corners android:radius="18dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#66FFFFFF" />
+          </shape>
+          EOF
+          cat > app/src/main/res/drawable/bubble_ai.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <gradient
+                  android:angle="270"
+                  android:endColor="#1CFFFFFF"
+                  android:startColor="#44FFFFFF" />
+              <corners android:radius="18dp" />
+              <stroke
+                  android:width="1dp"
+                  android:color="#55FFFFFF" />
+          </shape>
+          EOF
+          cat > app/src/main/res/layout/item_bubble.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <TextView xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/bubbleText"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_margin="4dp"
+              android:maxWidth="300dp"
+              android:padding="12dp"
+              android:textColor="#FFFFFF"
+              android:textSize="16sp" />
+          EOF
+          cat > app/src/main/res/layout/activity_main.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <ImageView
+                  android:id="@+id/wallpaper"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:importantForAccessibility="no"
+                  android:scaleType="centerCrop"
+                  android:src="@drawable/maisha_face" />
+
+              <View
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:background="@drawable/overlay_dark" />
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:orientation="vertical"
+                  android:padding="12dp">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <ImageView
+                          android:layout_width="52dp"
+                          android:layout_height="52dp"
+                          android:background="@drawable/avatar_ring"
+                          android:clipToOutline="true"
+                          android:importantForAccessibility="no"
+                          android:padding="2dp"
+                          android:scaleType="centerCrop"
+                          android:src="@drawable/maisha_face" />
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="12dp"
+                          android:text="Maisha"
+                          android:textColor="#FFFFFF"
+                          android:textSize="24sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="10dp"
+                      android:background="@drawable/glass_panel"
+                      android:orientation="vertical"
+                      android:padding="10dp">
+
+                      <Switch
+                          android:id="@+id/switchAlways"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="@string/always_listen"
+                          android:textColor="#FFFFFF"
+                          android:textSize="15sp" />
+                  </LinearLayout>
+
+                  <TextView
+                      android:id="@+id/tvStatus"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:background="@drawable/glass_chip"
+                      android:padding="10dp"
+                      android:text="@string/status_idle"
+                      android:textColor="#BFE3FF"
+                      android:textSize="13sp" />
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:orientation="horizontal">
+
+                      <Button
+                          android:id="@+id/btnOneShot"
+                          style="@style/GlassButton"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_margin="4dp"
+                          android:layout_weight="1"
+                          android:text="@string/btn_speak_now" />
+
+                      <Button
+                          android:id="@+id/btnStopVoice"
+                          style="@style/GlassButton"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_margin="4dp"
+                          android:layout_weight="1"
+                          android:text="@string/btn_stop_voice" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal">
+
+                      <Button
+                          android:id="@+id/btnAccessibility"
+                          style="@style/GlassButton"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_margin="4dp"
+                          android:layout_weight="1"
+                          android:text="@string/btn_accessibility" />
+
+                      <Button
+                          android:id="@+id/btnSettings"
+                          style="@style/GlassButton"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_margin="4dp"
+                          android:layout_weight="1"
+                          android:text="@string/btn_settings" />
+                  </LinearLayout>
+
+                  <ScrollView
+                      android:id="@+id/scroll"
+                      android:layout_width="match_parent"
+                      android:layout_height="0dp"
+                      android:layout_marginTop="6dp"
+                      android:layout_weight="1"
+                      android:scrollbars="none">
+
+                      <LinearLayout
+                          android:id="@+id/chatBox"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical" />
+                  </ScrollView>
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <EditText
+                          android:id="@+id/inputText"
+                          style="@style/GlassEdit"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_margin="4dp"
+                          android:layout_weight="1"
+                          android:hint="@string/hint_input"
+                          android:inputType="textMultiLine"
+                          android:maxLines="4" />
+
+                      <Button
+                          android:id="@+id/btnSend"
+                          style="@style/GlassButton"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_margin="4dp"
+                          android:minWidth="84dp"
+                          android:text="@string/btn_send" />
+                  </LinearLayout>
+              </LinearLayout>
+          </FrameLayout>
+          EOF
+          cat > app/src/main/res/layout/activity_settings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <ImageView
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:importantForAccessibility="no"
+                  android:scaleType="centerCrop"
+                  android:src="@drawable/maisha_face" />
+
+              <View
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:background="@drawable/overlay_dark" />
+
+              <ScrollView
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:padding="16dp">
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/settings_title"
+                          android:textColor="#FFFFFF"
+                          android:textSize="24sp"
+                          android:textStyle="bold" />
+
+                      <TextView
+                          style="@style/GlassLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/lbl_api_key" />
+
+                      <EditText
+                          android:id="@+id/etApiKey"
+                          style="@style/GlassEdit"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:inputType="textPassword" />
+
+                      <TextView
+                          style="@style/GlassLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/lbl_model" />
+
+                      <EditText
+                          android:id="@+id/etModel"
+                          style="@style/GlassEdit"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:inputType="text" />
+
+                      <TextView
+                          style="@style/GlassLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/lbl_name" />
+
+                      <EditText
+                          android:id="@+id/etName"
+                          style="@style/GlassEdit"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:inputType="text" />
+
+                      <TextView
+                          style="@style/GlassLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/lbl_wake" />
+
+                      <EditText
+                          android:id="@+id/etWake"
+                          style="@style/GlassEdit"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:inputType="text" />
+
+                      <TextView
+                          style="@style/GlassLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/lbl_block" />
+
+                      <EditText
+                          android:id="@+id/etBlock"
+                          style="@style/GlassEdit"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:inputType="text" />
+
+                      <TextView
+                          style="@style/GlassLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/lbl_pitch" />
+
+                      <EditText
+                          android:id="@+id/etPitch"
+                          style="@style/GlassEdit"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:inputType="numberDecimal" />
+
+                      <TextView
+                          style="@style/GlassLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="@string/lbl_rate" />
+
+                      <EditText
+                          android:id="@+id/etRate"
+                          style="@style/GlassEdit"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:inputType="numberDecimal" />
+
+                      <CheckBox
+                          android:id="@+id/cbVoice"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="14dp"
+                          android:text="@string/lbl_voice"
+                          android:textColor="#FFFFFF" />
+
+                      <CheckBox
+                          android:id="@+id/cbOffline"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="6dp"
+                          android:text="@string/lbl_offline"
+                          android:textColor="#FFFFFF" />
+
+                      <Button
+                          android:id="@+id/btnSave"
+                          style="@style/GlassButton"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="20dp"
+                          android:text="@string/btn_save" />
+                  </LinearLayout>
+              </ScrollView>
+          </FrameLayout>
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/Status.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.os.Handler
+          import android.os.Looper
+
+          object Status {
+              @Volatile
+              var text: String = "অবস্থা: বন্ধ"
+              var listener: ((String) -> Unit)? = null
+              private val main = Handler(Looper.getMainLooper())
+
+              fun set(s: String) {
+                  text = "অবস্থা: " + s
+                  main.post { listener?.invoke(text) }
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/Speaker.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.content.Context
+          import android.os.Handler
+          import android.os.Looper
+          import android.speech.tts.TextToSpeech
+          import android.speech.tts.UtteranceProgressListener
+          import java.util.Locale
+
+          object Speaker {
+              private var tts: TextToSpeech? = null
+              private var ready = false
+              private var counter = 0
+              private var currentId = ""
+              private val callbacks = ArrayList<() -> Unit>()
+              private val main = Handler(Looper.getMainLooper())
+
+              @Volatile
+              var speaking = false
+
+              fun init(ctx: Context) {
+                  if (tts != null) return
+                  val app = ctx.applicationContext
+                  tts = TextToSpeech(app) { status ->
+                      if (status == TextToSpeech.SUCCESS) {
+                          val t = tts
+                          if (t != null) {
+                              var r = t.setLanguage(Locale("bn", "BD"))
+                              if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                                  r = t.setLanguage(Locale("bn", "IN"))
+                              }
+                              if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                                  Status.set("ফোনে বাংলা ভয়েস নেই। Settings এ Text-to-speech খুলে Google বাংলা ভয়েস নামান")
+                              }
+                              t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                                  override fun onStart(utteranceId: String?) {}
+                                  override fun onDone(utteranceId: String?) {
+                                      finish(utteranceId)
+                                  }
+                                  override fun onError(utteranceId: String?) {
+                                      finish(utteranceId)
+                                  }
+                              })
+                              ready = true
+                          }
+                      } else {
+                          Status.set("টেক্সট-টু-স্পিচ চালু করা যায়নি")
+                      }
+                  }
+              }
+
+              private fun runCallbacks() {
+                  val list = ArrayList(callbacks)
+                  callbacks.clear()
+                  for (c in list) c()
+              }
+
+              private fun finish(id: String?) {
+                  main.post {
+                      if (id == currentId) {
+                          speaking = false
+                          runCallbacks()
+                      }
+                  }
+              }
+
+              fun speak(
+                  ctx: Context,
+                  text: String,
+                  pitch: Float,
+                  rate: Float,
+                  onDone: (() -> Unit)? = null
+              ): Boolean {
+                  init(ctx)
+                  val t = tts
+                  if (t == null || !ready || text.isBlank()) return false
+                  counter++
+                  currentId = "m" + counter
+                  if (onDone != null) callbacks.add(onDone)
+                  speaking = true
+                  t.setPitch(pitch)
+                  t.setSpeechRate(rate)
+                  t.speak(text, TextToSpeech.QUEUE_FLUSH, null, currentId)
+                  return true
+              }
+
+              fun stop() {
+                  tts?.stop()
+                  speaking = false
+                  runCallbacks()
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/Prefs.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.content.Context
+
+          object Prefs {
+              const val DEFAULT_BLOCK = "bank,bkash,nagad,rocket,upay,wallet,pay,gallery,photos,গ্যালারি,ব্যাংক,বিকাশ,নগদ,password,authenticator,keepass,bitwarden,lastpass,messages,sms,mms,truecaller"
+              const val DEFAULT_WAKE = "মাইশা,মায়শা,মাইসা,মাইশ,maisha,maysha,maiysha,myshaa"
+
+              fun sp(c: Context) = c.getSharedPreferences("maisha_prefs", Context.MODE_PRIVATE)
+
+              fun apiKey(c: Context): String = sp(c).getString("api_key", "") ?: ""
+              fun model(c: Context): String = sp(c).getString("model", "gemini-3.5-flash-lite") ?: "gemini-3.5-flash-lite"
+              fun name(c: Context): String = sp(c).getString("name", "মাইশা") ?: "মাইশা"
+              fun wakeWords(c: Context): String = sp(c).getString("wake_words", DEFAULT_WAKE) ?: DEFAULT_WAKE
+              fun blocklist(c: Context): String = sp(c).getString("blocklist", DEFAULT_BLOCK) ?: DEFAULT_BLOCK
+              fun pitch(c: Context): Float = sp(c).getFloat("pitch", 1.15f)
+              fun rate(c: Context): Float = sp(c).getFloat("rate", 1.0f)
+              fun always(c: Context): Boolean = sp(c).getBoolean("always", false)
+              fun offline(c: Context): Boolean = sp(c).getBoolean("offline", false)
+              fun voice(c: Context): Boolean = sp(c).getBoolean("voice", true)
+
+              fun setAlways(c: Context, v: Boolean) {
+                  sp(c).edit().putBoolean("always", v).apply()
+              }
+
+              fun isBlocked(c: Context, label: String, pkg: String): Boolean {
+                  val l = label.lowercase()
+                  val p = pkg.lowercase()
+                  return blocklist(c).split(",")
+                      .map { it.trim().lowercase() }
+                      .filter { it.isNotEmpty() }
+                      .any { l.contains(it) || p.contains(it) }
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/Brain.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.content.Context
+          import android.os.Handler
+          import android.os.Looper
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.net.HttpURLConnection
+          import java.net.URL
+
+          object Brain {
+              private val history = ArrayList<Pair<String, String>>()
+              private val main = Handler(Looper.getMainLooper())
+
+              fun clear() {
+                  synchronized(history) { history.clear() }
+              }
+
+              fun ask(ctx: Context, userText: String, cb: (Boolean, String) -> Unit) {
+                  val appCtx = ctx.applicationContext
+                  val key = Prefs.apiKey(appCtx).trim()
+                  if (key.isEmpty()) {
+                      cb(false, "সেটিংসে Gemini কী বসানো হয়নি")
+                      return
+                  }
+                  val model = Prefs.model(appCtx).trim()
+                  val name = Prefs.name(appCtx)
+                  synchronized(history) { history.add(Pair("user", userText)) }
+
+                  Thread {
+                      var ok = false
+                      var out = ""
+                      try {
+                          val sys = "তুমি " + name + ", একজন বন্ধুসুলভ বাংলাভাষী মেয়ে ভয়েস সহকারী। সবসময় সহজ বাংলায় ছোট উত্তর দাও, সর্বোচ্চ দুই বাক্য। ইমোজি বা মার্কডাউন চিহ্ন ব্যবহার করবে না।"
+                          val contents = JSONArray()
+                          synchronized(history) {
+                              val start = maxOf(0, history.size - 12)
+                              for (i in start until history.size) {
+                                  val item = history[i]
+                                  contents.put(
+                                      JSONObject()
+                                          .put("role", item.first)
+                                          .put("parts", JSONArray().put(JSONObject().put("text", item.second)))
+                                  )
+                              }
+                          }
+                          val body = JSONObject()
+                          body.put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sys))))
+                          body.put("contents", contents)
+
+                          val url = URL("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent")
+                          val conn = url.openConnection() as HttpURLConnection
+                          conn.requestMethod = "POST"
+                          conn.setRequestProperty("Content-Type", "application/json")
+                          conn.setRequestProperty("x-goog-api-key", key)
+                          conn.connectTimeout = 15000
+                          conn.readTimeout = 30000
+                          conn.doOutput = true
+                          conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+
+                          val code = conn.responseCode
+                          val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                          val resp = stream?.bufferedReader()?.use { it.readText() } ?: ""
+                          if (code in 200..299) {
+                              val text = JSONObject(resp)
+                                  .getJSONArray("candidates").getJSONObject(0)
+                                  .getJSONObject("content")
+                                  .getJSONArray("parts").getJSONObject(0)
+                                  .getString("text").trim()
+                              synchronized(history) { history.add(Pair("model", text)) }
+                              ok = true
+                              out = text
+                          } else {
+                              val msg = try {
+                                  JSONObject(resp).getJSONObject("error").getString("message")
+                              } catch (e: Exception) {
+                                  resp.take(200)
+                              }
+                              out = "ত্রুটি " + code + ": " + msg
+                          }
+                      } catch (e: Exception) {
+                          out = "নেট বা অন্য সমস্যা: " + e.message
+                      }
+                      if (!ok) {
+                          synchronized(history) {
+                              if (history.isNotEmpty()) history.removeAt(history.size - 1)
+                          }
+                      }
+                      main.post { cb(ok, out) }
+                  }.start()
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/AssistantAccessibilityService.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.accessibilityservice.AccessibilityService
+          import android.content.Intent
+          import android.view.accessibility.AccessibilityEvent
+          import android.view.accessibility.AccessibilityNodeInfo
+
+          class AssistantAccessibilityService : AccessibilityService() {
+
+              companion object {
+                  @Volatile
+                  var instance: AssistantAccessibilityService? = null
+              }
+
+              override fun onServiceConnected() {
+                  super.onServiceConnected()
+                  instance = this
+              }
+
+              override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+
+              override fun onInterrupt() {}
+
+              override fun onUnbind(intent: Intent?): Boolean {
+                  instance = null
+                  return super.onUnbind(intent)
+              }
+
+              fun clickByText(text: String): Boolean {
+                  val root = rootInActiveWindow ?: return false
+                  val nodes = root.findAccessibilityNodeInfosByText(text)
+                  for (n in nodes) {
+                      var cur: AccessibilityNodeInfo? = n
+                      while (cur != null) {
+                          if (cur.isClickable) {
+                              return cur.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                          }
+                          cur = cur.parent
+                      }
+                  }
+                  return false
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/CommandHandler.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.content.Context
+          import android.content.Intent
+
+          data class AppHit(val pkg: String, val label: String, val spoken: String)
+
+          object CommandHandler {
+
+              private val aliases = mapOf(
+                  "ইউটিউব" to "youtube",
+                  "ফেসবুক" to "facebook",
+                  "হোয়াটসঅ্যাপ" to "whatsapp",
+                  "হোয়াটসএপ" to "whatsapp",
+                  "মেসেঞ্জার" to "messenger",
+                  "ক্যামেরা" to "camera",
+                  "সেটিংস" to "settings",
+                  "সেটিং" to "settings",
+                  "ক্রোম" to "chrome",
+                  "স্পটিফাই" to "spotify",
+                  "গ্যালারি" to "gallery",
+                  "ফটোস" to "photos",
+                  "ফোন" to "phone",
+                  "জিমেইল" to "gmail",
+                  "ম্যাপ" to "maps",
+                  "টেলিগ্রাম" to "telegram",
+                  "ইনস্টাগ্রাম" to "instagram",
+                  "টিকটক" to "tiktok"
+              )
+
+              fun wantsOpen(cmd: String): Boolean {
+                  val low = cmd.lowercase()
+                  val verbs = listOf("খোল", "খুল", "ওপেন", "open", "চালু", "চালাও", "চালা")
+                  return verbs.any { low.contains(it) }
+              }
+
+              fun findApp(ctx: Context, spoken: String): AppHit? {
+                  val pm = ctx.packageManager
+                  val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                  val apps = pm.queryIntentActivities(main, 0)
+
+                  val hits = aliases.filter { spoken.contains(it.key) }
+
+                  for (a in apps) {
+                      val label = a.loadLabel(pm).toString()
+                      val low = label.lowercase()
+                      for ((bn, en) in hits) {
+                          if (low.contains(en)) return AppHit(a.activityInfo.packageName, label, bn)
+                      }
+                  }
+                  for (a in apps) {
+                      val label = a.loadLabel(pm).toString()
+                      val pkg = a.activityInfo.packageName
+                      for ((bn, en) in hits) {
+                          if (pkg.contains(en)) return AppHit(pkg, label, bn)
+                      }
+                  }
+                  for (a in apps) {
+                      val label = a.loadLabel(pm).toString()
+                      val low = label.lowercase()
+                      if (low.length >= 3 && spoken.contains(low)) {
+                          return AppHit(a.activityInfo.packageName, label, label)
+                      }
+                  }
+                  return null
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/ListenService.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.SearchManager
+          import android.app.Service
+          import android.content.ComponentName
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.os.Build
+          import android.os.Bundle
+          import android.os.Handler
+          import android.os.IBinder
+          import android.os.Looper
+          import android.speech.RecognitionListener
+          import android.speech.RecognizerIntent
+          import android.speech.SpeechRecognizer
+          import android.widget.Toast
+
+          class ListenService : Service() {
+
+              companion object {
+                  const val ACTION_ALWAYS = "com.maisha.assistant.ALWAYS"
+                  const val ACTION_ONESHOT = "com.maisha.assistant.ONESHOT"
+              }
+
+              private var recognizer: SpeechRecognizer? = null
+              private val handler = Handler(Looper.getMainLooper())
+              private var running = false
+              private var alwaysMode = false
+              private var speaking = false
+              private var busy = false
+              private var awaitingUntil = 0L
+
+              private val startRunnable = Runnable { startListening() }
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              override fun onCreate() {
+                  super.onCreate()
+                  Speaker.init(this)
+              }
+
+              private fun afterSpeech() {
+                  speaking = false
+                  if (!running) return
+                  if (keepListening()) {
+                      startListening()
+                  } else {
+                      Status.set("বন্ধ")
+                      stopSelf()
+                  }
+              }
+
+              private fun keepListening(): Boolean {
+                  return alwaysMode || System.currentTimeMillis() < awaitingUntil
+              }
+
+              private fun next(delayMs: Long) {
+                  if (keepListening()) {
+                      restart(delayMs)
+                  } else {
+                      Status.set("বন্ধ")
+                      stopSelf()
+                  }
+              }
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  val oneShotReq = intent?.action == ACTION_ONESHOT
+                  if (oneShotReq) {
+                      awaitingUntil = System.currentTimeMillis() + 15000
+                      if (!running) alwaysMode = false
+                  } else {
+                      alwaysMode = true
+                  }
+
+                  val channelId = "assistant_listen"
+                  val nm = getSystemService(NotificationManager::class.java)
+                  nm.createNotificationChannel(
+                      NotificationChannel(channelId, "সহকারী", NotificationManager.IMPORTANCE_LOW)
+                  )
+                  val textLine = if (alwaysMode) "নাম ধরে ডাকলে সাড়া দেবে" else "শুনছে, এখন বলুন"
+                  val notification = Notification.Builder(this, channelId)
+                      .setContentTitle(Prefs.name(this) + " চালু আছে")
+                      .setContentText(textLine)
+                      .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                      .setOngoing(true)
+                      .build()
+
+                  try {
+                      if (Build.VERSION.SDK_INT >= 29) {
+                          startForeground(1, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+                      } else {
+                          startForeground(1, notification)
+                      }
+                  } catch (e: Exception) {
+                      Status.set("সার্ভিস চালু করা যায়নি: " + e.message)
+                      stopSelf()
+                      return START_NOT_STICKY
+                  }
+
+                  if (!running) {
+                      running = true
+                      Status.set("সার্ভিস চালু হয়েছে")
+                      if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+                          Status.set("এই ফোনে স্পিচ রিকগনিশন সার্ভিস পাওয়া যায়নি")
+                          Toast.makeText(this, "এই ফোনে স্পিচ রিকগনিশন পাওয়া যায়নি", Toast.LENGTH_LONG).show()
+                      }
+                      startListening()
+                  }
+                  return if (alwaysMode) START_STICKY else START_NOT_STICKY
+              }
+
+              private fun createRecognizer(): SpeechRecognizer {
+                  val g = ComponentName(
+                      "com.google.android.googlequicksearchbox",
+                      "com.google.android.voicesearch.serviceapi.GoogleRecognitionService"
+                  )
+                  return try {
+                      packageManager.getServiceInfo(g, 0)
+                      SpeechRecognizer.createSpeechRecognizer(this, g)
+                  } catch (e: Exception) {
+                      SpeechRecognizer.createSpeechRecognizer(this)
+                  }
+              }
+
+              private fun errorName(code: Int): String {
+                  return when (code) {
+                      1 -> "নেটওয়ার্ক টাইমআউট"
+                      2 -> "নেটওয়ার্ক সমস্যা"
+                      3 -> "অডিও সমস্যা"
+                      4 -> "সার্ভার সমস্যা"
+                      5 -> "ক্লায়েন্ট সমস্যা"
+                      8 -> "রিকগনাইজার ব্যস্ত"
+                      9 -> "মাইক্রোফোনের অনুমতি নেই"
+                      10 -> "অনেক বেশি অনুরোধ"
+                      11 -> "সার্ভিস বিচ্ছিন্ন"
+                      12 -> "ভাষা সাপোর্ট নেই"
+                      13 -> "ভাষার প্যাক নেই (সেটিংসে অফলাইন বন্ধ করুন)"
+                      else -> "অন্য সমস্যা"
+                  }
+              }
+
+              private fun startListening() {
+                  if (!running || speaking || busy) return
+                  recognizer?.destroy()
+                  recognizer = createRecognizer().apply {
+                      setRecognitionListener(object : RecognitionListener {
+                          override fun onReadyForSpeech(params: Bundle?) {
+                              Status.set("শুনছে... বলুন")
+                          }
+
+                          override fun onResults(results: Bundle?) {
+                              val text = results
+                                  ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                                  ?.firstOrNull()
+                              if (!text.isNullOrBlank()) process(text) else next(300)
+                          }
+
+                          override fun onError(error: Int) {
+                              if (error == 6 || error == 7) {
+                                  Status.set("শুনছে... (কেউ কিছু বলেনি)")
+                              } else {
+                                  Status.set("ত্রুটি " + error + ": " + errorName(error))
+                              }
+                              val delay = if (error == 8) 1500L else 700L
+                              next(delay)
+                          }
+
+                          override fun onBeginningOfSpeech() {}
+                          override fun onRmsChanged(rmsdB: Float) {}
+                          override fun onBufferReceived(buffer: ByteArray?) {}
+                          override fun onEndOfSpeech() {}
+                          override fun onPartialResults(partialResults: Bundle?) {}
+                          override fun onEvent(eventType: Int, params: Bundle?) {}
+                      })
+                  }
+                  val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                      putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD")
+                      putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                      if (Prefs.offline(this@ListenService)) {
+                          putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                      }
+                  }
+                  recognizer?.startListening(i)
+              }
+
+              private fun restart(delayMs: Long) {
+                  handler.removeCallbacks(startRunnable)
+                  handler.postDelayed(startRunnable, delayMs)
+              }
+
+              private fun process(raw: String) {
+                  if (Speaker.speaking) {
+                      next(300)
+                      return
+                  }
+                  val text = raw.trim()
+                  val lower = text.lowercase()
+                  val now = System.currentTimeMillis()
+
+                  var command: String? = null
+                  var wakeStart = -1
+                  var wakeLen = 0
+                  for (w in Prefs.wakeWords(this).split(",")) {
+                      val ww = w.trim().lowercase()
+                      if (ww.isEmpty()) continue
+                      val idx = lower.indexOf(ww)
+                      if (idx >= 0) {
+                          wakeStart = idx
+                          wakeLen = ww.length
+                          break
+                      }
+                  }
+                  if (wakeStart >= 0) {
+                      command = lower.removeRange(wakeStart, wakeStart + wakeLen)
+                  } else if (now < awaitingUntil) {
+                      command = lower
+                  }
+
+                  if (command == null) {
+                      Status.set("শুনেছি (নাম নেই, ফেলে দিলাম): " + text)
+                      next(300)
+                      return
+                  }
+                  command = command.trim().trim(',', '.', '।', '?', '!').trim()
+                  Status.set("শুনেছি: " + text)
+                  if (command.isEmpty()) {
+                      awaitingUntil = now + 10000
+                      speak("জি, বলুন")
+                      return
+                  }
+                  awaitingUntil = 0
+                  handleCommand(command)
+              }
+
+              private fun tryIntentCommand(cmd: String): String? {
+                  val triggers = listOf("সার্চ", "search", "খুঁজ")
+                  if (triggers.none { cmd.contains(it) }) return null
+                  var q = cmd
+                  val noise = listOf(
+                      "সার্চ করো", "সার্চ কর", "সার্চ", "search",
+                      "খুঁজে দেখো", "খুঁজে দাও", "খুঁজো", "খুঁজ",
+                      "গুগলে", "গুগল", "google", "করো", "দাও", "দেখো"
+                  )
+                  for (n in noise) q = q.replace(n, " ")
+                  q = q.trim().replace(Regex("\\s+"), " ")
+                  if (q.isEmpty()) return null
+                  val i = Intent(Intent.ACTION_WEB_SEARCH)
+                  i.putExtra(SearchManager.QUERY, q)
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                  val ctx: Context = AssistantAccessibilityService.instance ?: this
+                  return try {
+                      ctx.startActivity(i)
+                      "হ্যাঁ, " + q + " সার্চ করছি"
+                  } catch (e: Exception) {
+                      null
+                  }
+              }
+
+              private fun handleCommand(cmd: String) {
+                  Toast.makeText(this, cmd, Toast.LENGTH_SHORT).show()
+
+                  if (CommandHandler.wantsOpen(cmd)) {
+                      val app = CommandHandler.findApp(this, cmd)
+                      if (app != null) {
+                          if (Prefs.isBlocked(this, app.label, app.pkg)) {
+                              speak("দুঃখিত, এই অ্যাপটা নিরাপত্তার জন্য আমি খুলতে পারি না")
+                              return
+                          }
+                          launchApp(app.pkg)
+                          speak("হ্যাঁ, " + app.spoken + " খুলে দিচ্ছি")
+                          return
+                      }
+                  }
+
+                  val intentReply = tryIntentCommand(cmd)
+                  if (intentReply != null) {
+                      speak(intentReply)
+                      return
+                  }
+
+                  busy = true
+                  Status.set("Gemini-র উত্তরের অপেক্ষায়...")
+                  Brain.ask(this, cmd) { ok, reply ->
+                      busy = false
+                      if (ok) {
+                          speak(reply.replace(Regex("[*#_`]"), ""))
+                      } else {
+                          Status.set(reply)
+                          Toast.makeText(this, reply, Toast.LENGTH_LONG).show()
+                          speak("দুঃখিত, এখন উত্তর দিতে পারছি না")
+                      }
+                  }
+              }
+
+              private fun launchApp(pkg: String) {
+                  val launch = packageManager.getLaunchIntentForPackage(pkg) ?: return
+                  launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                  val ctx: Context = AssistantAccessibilityService.instance ?: this
+                  try {
+                      ctx.startActivity(launch)
+                  } catch (e: Exception) {
+                      Toast.makeText(this, "অ্যাপ খুলতে পারিনি", Toast.LENGTH_SHORT).show()
+                  }
+              }
+
+              private fun speak(text: String) {
+                  Status.set("মাইশা বলছে: " + text)
+                  speaking = true
+                  recognizer?.cancel()
+                  val started = Speaker.speak(this, text, Prefs.pitch(this), Prefs.rate(this)) {
+                      afterSpeech()
+                  }
+                  if (!started) {
+                      speaking = false
+                      next(500)
+                  }
+              }
+
+              override fun onDestroy() {
+                  running = false
+                  Speaker.stop()
+                  handler.removeCallbacksAndMessages(null)
+                  recognizer?.destroy()
+                  Status.set("বন্ধ")
+                  super.onDestroy()
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/MainActivity.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.Manifest
+          import android.app.Activity
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.graphics.RenderEffect
+          import android.graphics.Shader
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.view.Gravity
+          import android.view.View
+          import android.widget.Button
+          import android.widget.EditText
+          import android.widget.ImageView
+          import android.widget.LinearLayout
+          import android.widget.ScrollView
+          import android.widget.Switch
+          import android.widget.TextView
+
+          class MainActivity : Activity() {
+
+              private lateinit var chatBox: LinearLayout
+              private lateinit var scroll: ScrollView
+              private lateinit var input: EditText
+              private lateinit var alwaysSwitch: Switch
+              private lateinit var tvStatus: TextView
+              private var pendingAction: String? = null
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  Speaker.init(this)
+
+                  if (Build.VERSION.SDK_INT >= 31) {
+                      val wp = findViewById<ImageView>(R.id.wallpaper)
+                      wp.setRenderEffect(RenderEffect.createBlurEffect(40f, 40f, Shader.TileMode.CLAMP))
+                  }
+
+                  chatBox = findViewById(R.id.chatBox)
+                  scroll = findViewById(R.id.scroll)
+                  input = findViewById(R.id.inputText)
+                  alwaysSwitch = findViewById(R.id.switchAlways)
+                  tvStatus = findViewById(R.id.tvStatus)
+
+                  alwaysSwitch.isChecked = Prefs.always(this)
+                  alwaysSwitch.setOnCheckedChangeListener { _, checked ->
+                      Prefs.setAlways(this, checked)
+                      if (checked) {
+                          startVoice(ListenService.ACTION_ALWAYS)
+                      } else {
+                          stopService(Intent(this, ListenService::class.java))
+                          Status.set("বন্ধ")
+                      }
+                  }
+
+                  findViewById<Button>(R.id.btnOneShot).setOnClickListener {
+                      startVoice(ListenService.ACTION_ONESHOT)
+                  }
+                  findViewById<Button>(R.id.btnStopVoice).setOnClickListener {
+                      Speaker.stop()
+                  }
+                  findViewById<Button>(R.id.btnAccessibility).setOnClickListener {
+                      startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                  }
+                  findViewById<Button>(R.id.btnSettings).setOnClickListener {
+                      startActivity(Intent(this, SettingsActivity::class.java))
+                  }
+                  findViewById<Button>(R.id.btnSend).setOnClickListener {
+                      sendMessage()
+                  }
+
+                  addBubble(getString(R.string.welcome, Prefs.name(this)), false)
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  tvStatus.text = Status.text
+                  Status.listener = { s -> tvStatus.text = s }
+              }
+
+              override fun onPause() {
+                  Status.listener = null
+                  super.onPause()
+              }
+
+              private fun clean(t: String): String {
+                  return t.replace(Regex("[*#_`]"), "")
+              }
+
+              private fun say(text: String) {
+                  if (!Prefs.voice(this)) return
+                  Speaker.speak(this, clean(text), Prefs.pitch(this), Prefs.rate(this))
+              }
+
+              private fun addBubble(msg: String, mine: Boolean): TextView {
+                  val tv = layoutInflater.inflate(R.layout.item_bubble, chatBox, false) as TextView
+                  tv.text = msg
+                  tv.setBackgroundResource(if (mine) R.drawable.bubble_me else R.drawable.bubble_ai)
+                  val lp = tv.layoutParams as LinearLayout.LayoutParams
+                  lp.gravity = if (mine) Gravity.END else Gravity.START
+                  tv.layoutParams = lp
+                  if (!mine) {
+                      tv.setOnClickListener {
+                          val s = tv.text.toString()
+                          if (s != "...") {
+                              Speaker.speak(this, clean(s), Prefs.pitch(this), Prefs.rate(this))
+                          }
+                      }
+                  }
+                  chatBox.addView(tv)
+                  scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+                  return tv
+              }
+
+              private fun sendMessage() {
+                  val t = input.text.toString().trim()
+                  if (t.isEmpty()) return
+                  input.setText("")
+                  addBubble(t, true)
+
+                  if (CommandHandler.wantsOpen(t)) {
+                      val app = CommandHandler.findApp(this, t)
+                      if (app != null) {
+                          if (Prefs.isBlocked(this, app.label, app.pkg)) {
+                              val msg = "দুঃখিত, এই অ্যাপটা নিরাপত্তার জন্য আমি খুলতে পারি না"
+                              addBubble(msg, false)
+                              say(msg)
+                              return
+                          }
+                          val launch = packageManager.getLaunchIntentForPackage(app.pkg)
+                          if (launch != null) {
+                              val msg = "হ্যাঁ, " + app.spoken + " খুলে দিচ্ছি"
+                              addBubble(msg, false)
+                              say(msg)
+                              startActivity(launch)
+                              return
+                          }
+                      }
+                  }
+
+                  val pending = addBubble("...", false)
+                  Brain.ask(this, t) { ok, reply ->
+                      pending.text = reply
+                      if (ok) say(reply)
+                  }
+              }
+
+              private fun startVoice(action: String) {
+                  if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                      val i = Intent(this, ListenService::class.java)
+                      i.action = action
+                      startForegroundService(i)
+                  } else {
+                      pendingAction = action
+                      val perms = mutableListOf(Manifest.permission.RECORD_AUDIO)
+                      if (Build.VERSION.SDK_INT >= 33) perms.add(Manifest.permission.POST_NOTIFICATIONS)
+                      requestPermissions(perms.toTypedArray(), 1)
+                  }
+              }
+
+              override fun onRequestPermissionsResult(
+                  requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+              ) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+                  val action = pendingAction
+                  pendingAction = null
+                  if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                      if (action != null) startVoice(action)
+                  } else {
+                      Status.set("মাইক্রোফোনের অনুমতি দেওয়া হয়নি")
+                      if (action == ListenService.ACTION_ALWAYS) {
+                          alwaysSwitch.isChecked = false
+                      }
+                  }
+              }
+          }
+          EOF
+          cat > app/src/main/java/com/maisha/assistant/SettingsActivity.kt <<'EOF'
+          package com.maisha.assistant
+
+          import android.app.Activity
+          import android.os.Bundle
+          import android.widget.Button
+          import android.widget.CheckBox
+          import android.widget.EditText
+          import android.widget.Toast
+
+          class SettingsActivity : Activity() {
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_settings)
+
+                  val etApiKey = findViewById<EditText>(R.id.etApiKey)
+                  val etModel = findViewById<EditText>(R.id.etModel)
+                  val etName = findViewById<EditText>(R.id.etName)
+                  val etWake = findViewById<EditText>(R.id.etWake)
+                  val etBlock = findViewById<EditText>(R.id.etBlock)
+                  val etPitch = findViewById<EditText>(R.id.etPitch)
+                  val etRate = findViewById<EditText>(R.id.etRate)
+                  val cbOffline = findViewById<CheckBox>(R.id.cbOffline)
+                  val cbVoice = findViewById<CheckBox>(R.id.cbVoice)
+
+                  etApiKey.setText(Prefs.apiKey(this))
+                  etModel.setText(Prefs.model(this))
+                  etName.setText(Prefs.name(this))
+                  etWake.setText(Prefs.wakeWords(this))
+                  etBlock.setText(Prefs.blocklist(this))
+                  etPitch.setText(Prefs.pitch(this).toString())
+                  etRate.setText(Prefs.rate(this).toString())
+                  cbOffline.isChecked = Prefs.offline(this)
+                  cbVoice.isChecked = Prefs.voice(this)
+
+                  findViewById<Button>(R.id.btnSave).setOnClickListener {
+                      Prefs.sp(this).edit()
+                          .putString("api_key", etApiKey.text.toString().trim())
+                          .putString("model", etModel.text.toString().trim())
+                          .putString("name", etName.text.toString().trim())
+                          .putString("wake_words", etWake.text.toString().trim())
+                          .putString("blocklist", etBlock.text.toString().trim())
+                          .putFloat("pitch", etPitch.text.toString().toFloatOrNull() ?: 1.15f)
+                          .putFloat("rate", etRate.text.toString().toFloatOrNull() ?: 1.0f)
+                          .putBoolean("offline", cbOffline.isChecked)
+                          .putBoolean("voice", cbVoice.isChecked)
+                          .apply()
+                      Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
+                      finish()
+                  }
+              }
+          }
+          EOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: maisha-debug-keystore-v1
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Maisha-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
